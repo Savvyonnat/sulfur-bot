@@ -9,6 +9,18 @@ Thanks for helping make Sulfuric better.
 3. Copy `.env.example` to `.env` and add a bot token for local testing.
 4. Create a feature branch: `git checkout -b feat/your-idea`.
 
+## How to add a command
+
+This is the cleanest way to add features:
+
+1. Create a new file in `commands/`, e.g. `commands/mycommand.js`.
+2. Export a `data` (a `SlashCommandBuilder`) and an `async execute(interaction, ctx)` function.
+3. Restart the bot — the command loads automatically. No other file to edit.
+
+Shared helpers (permissions, `targetError`, `buildVcList`, `formatDuration`, `isOwner`) live in `lib/helpers.js`; runtime state (`db`, `vcJoins`) lives in `lib/state.js`.
+
+See the [README "How to add a command" section](README.md#how-to-add-a-command) for a full example.
+
 ## Guidelines
 
 - **One change per pull request.** Keep fixes and features separate.

@@ -1,381 +1,296 @@
 # Sulfuric
 
-A Discord bot with moderation, anti-raid security, roles and channel tools, accurate weather, gifts, giveaways, and fun commands. Built with [discord.js](https://discord.js.org) v14.
+> A Discord bot for moderation, security, roles & channel tools, accurate weather, gifts, giveaways, and friendly AI chat.
 
-> Text-face fluent: `>w<`, `>:3`, `:3c`, `^w^`. No Unicode emoji in replies (number/celebration reactions in polls and giveaways aside).
-
----
-
-## Features
-
-- **Moderation** — `/ban`, `/kick`, `/timeout`, `/warn add|revoke|list`, `/purge`, `/cleanup`, with full role-hierarchy checks.
-- **Roles and channels** — `/role add|remove`, `/nickname`, `/slowmode`, `/lock`, `/unlock`, `/say`.
-- **Local AutoMod** — rule-based toxic filter covering ~18 languages, with leet-speak, separator, diacritic, and repetition normalization. Matching messages are deleted and a warning is recorded.
-- **Warning escalation** — warning #3 adds a 10-minute timeout, warning #5 bans when Sulfuric has permission.
-- **Anti-raid security** — tracks repeat joiners and newly-created accounts. `/security` toggles it per server.
-- **Accurate weather** — real current conditions and today's high/low from [Open-Meteo](https://open-meteo.com) (free, no API key). Resolves city names to coordinates; falls back to your IP location.
-- **Fun** — `/gift` with cumulative coins, `/poll`, `/giveaway`, `/remind`, `/afk`, `/rps`, `/joke`, `/fact`, `/coinflip`, `/dice`, `/8ball`, and 16 cute action commands.
-- **Utilities** — `/photo2gif` (static GIF), `/uwuify`, `/ytmp3`, `/serverinfo`, `/userinfo`, `/membercount`, `/avatar`, `/invite`, `/ping`, `/help`, `/about`.
-- **AI agent** — `/ai` and `@Sulfuric` mentions via an OpenAI-compatible endpoint, with long-term per-user memory (`/remember`, `/forget`, `/memories`). Works out of the box on a free provider, or set `AI_API_KEY` for Groq.
-- **Music** — `!play`/`/play`, `!skip`, `!stop`, `!list`, `!ytmp3`, plus `/afkvc` (keep the bot in voice 24/7) and `/vclist` (who is in voice, for how long).
-- **Configurable presence** — `ACTIVITY_NAME` sets the "Playing ..." activity.
+Text-face fluent: `>w<`, `>:3`, `:3c`, `^w^`. No Unicode emoji in replies (number/celebration reactions in polls and giveaways aside).
 
 ---
 
-## Requirements
+## What it can do
 
-- [Node.js](https://nodejs.org) 20 or newer
-- A Discord application with a bot user ([Developer Portal](https://discord.com/developers/applications))
+| Category | Commands |
+|---|---|
+| **Moderation** | `/ban`, `/kick`, `/timeout`, `/warn add|revoke|list`, `/purge`, `/cleanup`, `/automod`, `/security` |
+| **Roles & channels** | `/role add|remove`, `/nickname`, `/slowmode`, `/lock`, `/unlock`, `/say` |
+| **Utilities** | `/ping`, `/avatar`, `/serverinfo`, `/userinfo`, `/membercount`, `/invite`, `/weather`, `/photo2gif`, `/uwuify`, `/ytmp3` |
+| **AI** | `/ai`, `/remember`, `/forget`, `/memories` — Sulfuric remembers things about you |
+| **Music** | `!play`, `!skip`, `!stop`, `!list`, `!ytmp3`, `/afkvc`, `/vclist` |
+| **Fun** | `/gift` (coins!), `/poll`, `/giveaway`, `/remind`, `/afk`, `/coinflip`, `/dice`, `/8ball`, `/rps`, `/joke`, `/fact` |
+| **Actions** | `/hug` `/pat` `/boop` `/bap` `/bite` `/kiss` `/meow` `/poke` `/carry` `/hamburger` `/jumpscare` `/defenestrate` `/gnaw` `/arrest` `/blowup` `/murder` |
 
 ---
 
-## Setup
-
-1. Clone the repository and enter the folder:
-
-   ```sh
-   git clone https://github.com/YOUR_USERNAME/sulfur-bot.git
-   cd sulfur-bot
-   ```
-
-2. Install dependencies:
-
-   ```sh
-   npm install
-   ```
-
-3. Copy the environment template and fill in your credentials:
-
-   ```sh
-   cp .env.example .env
-   ```
-
-   | Variable | Required | Description |
-   |---|---|---|
-   | `DISCORD_TOKEN` | yes | Bot token from the Developer Portal |
-   | `CLIENT_ID` | yes | Application (client) ID |
-   | `GUILD_ID` | no | Test server ID — commands register instantly here |
-   | `ACTIVITY_NAME` | no | Presence activity name (defaults to `Sulfuric Online >w<`) |
-| `AI_API_KEY` | no | API key for the AI chat. Without it, `/ai` and mentions fall back to a plain reply. |
-| `AI_BASE_URL` | no | OpenAI-compatible base URL (default `https://api.longcat.chat/openai/v1`) |
-| `AI_MODEL` | no | Model name (default `LongCat-2.5`) |
-| `AI_TIMEOUT_MS` | no | AI request timeout in milliseconds (default `60000`) |
-
-4. In the Discord Developer Portal, enable **Server Members Intent** and **Message Content Intent** for your bot.
-
-5. Invite the bot with the `bot` and `applications.commands` scopes, and grant it: View Channels, Send Messages, Embed Links, Read Message History, Manage Messages, Moderate Members, Kick Members, Ban Members, Manage Roles, Manage Channels, Manage Nicknames, Create Invite, Add Reactions.
-
-6. Put the Sulfuric role **above** members it needs to moderate.
-
-7. Start it:
-
-   ```sh
-   npm start
-   ```
-
-For local development with auto-restart:
+## Quick start (5 minutes)
 
 ```sh
-npm run dev
+# 1. Clone and enter
+git clone https://github.com/YOUR_USERNAME/sulfur-bot.git
+cd sulfur-bot
+
+# 2. Install
+npm install
+
+# 3. Copy the template and fill in your credentials
+cp .env.example .env        # then edit .env
 ```
+
+Open `.env` and set:
+
+| Variable | Required | What to put |
+|---|---|---|
+| `DISCORD_TOKEN` | ✅ | Bot token from the Developer Portal |
+| `CLIENT_ID` | ✅ | Your application's Client ID |
+| `GUILD_ID` | optional | A test server ID (so commands register instantly) |
+| `AI_BASE_URL` / `AI_MODEL` | ❌ | Defaults to LongCat (free). Set `AI_API_KEY` for Groq. |
+
+Then:
+
+1. In the Discord Developer Portal, enable **Server Members Intent** and **Message Content Intent**.
+2. Invite the bot to your server using the invite link from `npm run invite` (or generate one with `https://discord.com/api/oauth2/authorize?client_id=<CLIENT_ID>&permissions=8&scope=bot%20applications.commands`).
+3. Put the **Sulfuric** role above members it needs to moderate.
+4. Run `npm start`.
+
+That's it — Sulfuric will log in, set its presence, and register all slash commands automatically.
+
+> 💡 For development with auto-restart: `npm run dev`
 
 ---
 
-## Commands
+## Setup — in detail
 
-### Moderation
-| Command | Description |
-|---|---|
-| `/ban user:<member> reason:<text>` | Ban a member |
-| `/kick user:<member> reason:<text>` | Kick a member |
-| `/timeout user:<member> minutes:<1-40320> reason:<text>` | Timeout a member |
-| `/warn add user:<member> reason:<text>` | Add a warning |
-| `/warn revoke user:<member>` | Revoke one warning |
-| `/warn list [user:<member>]` | List warnings in the server |
-| `/purge amount:<1-100> [user:<member>]` | Delete recent messages, optionally only from one member |
-| `/cleanup amount:<1-100>` | Delete recent messages (owner only) |
-| `/automod enabled:<true\|false>` | Toggle toxic-message AutoMod |
-| `/security enabled:<true\|false>` | Toggle anti-raid protection |
+Newcomers should run `node scripts/setup.js` instead of doing the steps above by hand. It:
 
-### Roles and channels
-| Command | Description |
-|---|---|
-| `/role add user:<member> role:<role>` | Add a role |
-| `/role remove user:<member> role:<role>` | Remove a role |
-| `/nickname user:<member> [name:<text>]` | Change or clear a nickname |
-| `/slowmode seconds:<0-21600>` | Set channel slowmode |
-| `/lock [channel:<channel>]` | Lock a channel |
-| `/unlock [channel:<channel>]` | Unlock a channel |
-| `/say text:<text>` | Send a message as Sulfuric |
+1. Checks you're on Node.js 20+
+2. Runs `npm install`
+3. Creates `.env` from `.env.example` if you don't have one
+4. Prints a ready-to-paste invite link (with the right permissions)
+5. Tells you how to start
+
+```sh
+node scripts/setup.js
+```
+
+### What each `.env` variable means
+
+| Variable | Required | Description |
+|---|---|---|
+| `DISCORD_TOKEN` | ✅ | Bot token |
+| `CLIENT_ID` | ✅ | Application (client) ID |
+| `GUILD_ID` | ❌ | Test server ID — commands register instantly here |
+| `STREAM_NAME` / `STREAM_URL` | ❌ | Streaming presence (Twitch/YouTube) |
+| `AI_BASE_URL` | ❌ | OpenAI-compatible base URL (default: LongCat) |
+| `AI_MODEL` | ❌ | Model name (default: LongCat-2.5) |
+| `AI_API_KEY` | ❌ | Key for Groq (or any provider). Empty = free LongCat |
+| `AI_TIMEOUT_MS` | ❌ | AI request timeout (default 60000) |
+| `AI_COOLDOWN_MS` | ❌ | Seconds between AI replies for the same user (default 5000) |
+| `OWNER_ID` | ❌ | Your Discord user ID — used for the `/proxy` command |
+| `PROXY_BOTS` | ❌ | Comma-separated bot IDs/usernames allowed as `/proxy` targets |
+| `VOICE_DEBUG` | ❌ | Set to `1` to log voice state changes |
+| `AUTOMOD_MIN_SCORE` | ❌ | Minimum severity to flag a message (1 = any, 2 = stricter) |
+| `AFK_NOISE` | ❌ | Pink-noise amplitude for AFK voice mode (default 0.002) |
+
+### Required bot permissions
+
+When inviting the bot, grant: **View Channels, Send Messages, Embed Links, Read Message History, Manage Messages, Moderate Members, Kick Members, Ban Members, Manage Roles, Manage Channels, Manage Nicknames, Create Invite, Add Reactions** — plus **Connect, Speak, Priority Speaker** for music/voice.
+
+---
+
+## Commands reference
+
+### Moderation (`/ban`, `/kick`, `/timeout`, `/warn`, `/purge`, `/cleanup`, `/automod`, `/security`)
+
+All moderation commands require the bot's role to be **above** the target's role. `/purge` and `/cleanup` run in the channel the command is used in.
+
+- **`/warning add <user> [reason]`** — add a warning
+- **`/warning revoke <user>`** — remove one warning
+- **`/warning list [user]`** — list warnings in this server (or for a user)
+- **`/automod <true\|false>`** — toggle the toxic-message filter
+- **`/security <true\|false>`** — toggle anti-raid protection
+
+> 📖 **AutoMod** deletes toxic messages, records a warning, and escalates: warning #3 = 10-min timeout, warning #5 = ban.
+
+### Roles & channels
+
+- **`/role add <user> <role>`**, **`/role remove <user> <role>`**
+- **`/nickname <user> [name]`** — change or clear a nickname
+- **`/slowmode <seconds>`** — set channel slowmode (0 = off)
+- **`/lock`**, **`/unlock`** — restrict a channel to moderators only
+- **`/say <text>`** — send a message as the bot
 
 ### Utilities
-| Command | Description |
-|---|---|
-| `/ping` | Show API latency |
-| `/serverinfo` | Server details in an embed |
-| `/userinfo [user:<member>]` | User details, warnings, and AFK status |
-| `/membercount` | Total, human, and bot counts |
-| `/avatar [user:<member>]` | Full-size avatar link |
-| `/invite` | Create an invite link for this channel |
-| `/weather [city]` | Accurate current weather and today's high/low |
-| `/photo2gif photo:<image>` | Convert an image to a GIF |
-| `/uwuify text:<text>` | Uwuify some text |
-| `/ai message:<text>` | Chat with Sulfuric's AI |
-| `/ytmp3 url:<youtube\|title>` | Download a song as MP3 |
+
+- **`/ping`** — latency
+- **`/avatar [user]`** — view an avatar
+- **`/serverinfo`** — server stats
+- **`/userinfo [user]`** — user details (warnings, account age, AFK status)
+- **`/membercount`** — member breakdown
+- **`/invite`** — invite link for the current channel
+- **`/weather [city]`** — current weather + today's high/low (Open-Meteo, no key needed)
+- **`/photo2gif <image>`** — turn an image into a GIF
+- **`/uwuify <text>`** — uwuify text
+- **`/ytmp3 <url\|title>`** — download a YouTube song as MP3
+
+### AI (with memory)
+
+- **`/ai <message>`** — chat with Sulfuric's AI
+- **`/remember <fact>`** — teach Sulfuric something about you
+- **`/forget <fact or #n>`** — un-teach
+- **`/memories`** — list what Sulfuric remembers about you
+
+The AI uses long-term, per-user memory stored in `database.json` and injected into the prompt. Works out of the box on the free LongCat endpoint; set `AI_API_KEY` for Groq.
+
+### Music (voice)
+
+- `!play <song>` — play from YouTube (or `/play <song>`)
+- `!skip` / `/skip`
+- `!stop` / `/stop` — stop and clear the queue
+- `!list` / `/list` — show the queue
+- `!ytmp3 <url\|title>` — download as MP3
+- `/afkvc <true\|false> [channel]` — keep the bot in voice so it never gets disconnected
+- `/vclist [channel]` — who is in voice, and for how long
+
+> 🎤 Music requires **Connect/Speak/Priority Speaker** permissions and a stable voice connection.
 
 ### Fun
-| Command | Description |
-|---|---|
-| `/gift user:<member> item:<text> quantity:<1-99> coins:<0-100000>` | Send a gift embed with cumulative coins |
-| `/poll question:<text> option1:<text> option2:<text> [option3..5]` | Create a reaction poll |
-| `/giveaway minutes:<1-1440> prize:<text>` | Start a reaction giveaway |
-| `/remind minutes:<1-1440> message:<text>` | DM yourself a reminder |
-| `/afk [message]` | Set your AFK status (leave empty to clear) |
-| `/coinflip` | Flip a coin |
-| `/dice [sides:<2-100>]` | Roll a die |
-| `/8ball question:<text>` | Ask the magic 8-ball |
-| `/rps choice:<rock\|paper\|scissors>` | Rock paper scissors |
-| `/joke` | Tell a joke |
-| `/fact` | Tell a random fact |
-| `/hug`, `/pat`, `/boop`, `/bap`, `/bite`, `/kiss`, `/meow`, `/poke`, `/carry`, `/hamburger`, `/jumpscare`, `/defenestrate`, `/gnaw`, `/arrest`, `/blowup`, `/murder` | Cute action commands |
 
-### Info
-| Command | Description |
-|---|---|
-| `/help` | Command overview |
-| `/about` | Bot stats and version |
+- `/gift <user> <item> <qty> <coins>` — give accumulative coins
+- `/poll <question> <opt1> <opt2> [opt3..5]` — reaction poll
+- `/giveaway <minutes> <prize>` — reaction giveaway (auto-draws when it ends)
+- `/remind <minutes> <message>` — personal reminder
+- `/afk [message]` — set/clear your AFK status
+- `/coinflip`, `/dice [sides]`, `/8ball <question>`, `/rps <rock\|paper\|scissors>`, `/joke`, `/fact`
 
-### Music
-The bot joins your voice channel. Prefix (`!`) and slash (`/`) work the same.
+### Actions (cute)
 
-| Command | Description |
-|---|---|
-| `!play <title or URL>` | Search and play a song |
-| `!skip` | Skip the current song |
-| `!stop` | Stop and clear the queue |
-| `!list` | Show the queue |
-
-Example: `!play alan walker faded`, `!play https://youtu.be/...`
-
-### Admin
-| Command | Description |
-|---|---|
-| `/proxy bot:<bot> command:<text>` | Run another bot's command as Sulfuric (owner or admin) |
-
-### Voice / music
-| Command | Description |
-|---|---|
-| `!play <song>` / `/play <song>` | Play in your voice channel |
-| `!skip` / `/skip` | Skip the current song |
-| `!stop` / `/stop` | Stop and clear the queue |
-| `!list` / `/list` | Show the queue |
-| `!ytmp3 <url>` | Download a song as MP3 |
-| `/afkvc enabled:<true\|false> [channel]` | Keep Sulfuric in voice (AFK mode) |
-| `/vclist [channel]` | Who is in voice, and for how long |
-
-- `/afkvc` joins the channel and streams near-inaudible audio (default pink noise at about -68 dB, tune with `AFK_NOISE`) so Discord never moves the bot to AFK or disconnects it. It also keeps an empty channel from closing.
-- `/vclist` tracks how long each member has been in voice; durations start when the bot sees them join.
-
-Example: `/proxy bot:carl-bot command:!kick @spam reason: raid`
-
-Details:
-- Allowed for the **owner** (your user ID in `OWNER_ID`, or the application owner) **or anyone with Administrator / Manage Guild**.
-- The target bot must be in `PROXY_BOTS` (comma-separated ID/username list) if that list is filled in.
-- Sulfuric re-sends the `command` to the channel, and the target bot executes it (because Sulfuric is admin, the target bot sees Sulfuric as having permission).
-- Sulfuric confirms with an ephemeral message.
-- Dangerous: this acts on your behalf. Do not fill in `PROXY_BOTS` unless you need it.
+`/hug`, `/pat`, `/boop`, `/bap`, `/bite`, `/kiss`, `/meow`, `/poke`, `/carry`, `/hamburger`, `/jumpscare`, `/defenestrate`, `/gnaw`, `/arrest`, `/blowup`, `/murder` — all take a `<user>` target.
 
 ---
 
-## Music: how it works
+## Features worth knowing
 
-`music.js` uses **yt-dlp** (`bin/yt-dlp.exe`) for search/stream/download and **ffmpeg** for transcoding. YouTube blocks Node libraries such as `ytdl-core`/`play-dl`, which is why yt-dlp is used.
+### Anti-raid security (`/security`)
+When enabled, Sulfuric watches for repeat joiners and freshly-created accounts. After 5 joins it bans; after 2 it times out the joiner. First joins of brand-new accounts are also delayed slightly to stop raiders from bypassing with throwaway accounts.
 
-The yt-dlp binary is **not** committed (~23 MB). Download it with:
-```sh
-node scripts/get-yt-dlp.js
-```
-`ffmpeg-static` is already an npm dependency. If `ffmpeg.exe` was not installed during `npm install` (npm blocked the install script), run:
-```sh
-node node_modules/ffmpeg-static/install.js
-```
+### AFK voice mode (`/afkvc true`)
+Keeps the bot in a voice channel 24/7 so it never gets disconnected by Discord's idle timer. `!play` and `/play` will now work even while the bot is "AFK".
 
-Voice uses `@discordjs/voice`; audio is encoded to Ogg/Opus via ffmpeg, so no native Opus library is needed.
+### Welcome messages & the `afk` map
+When someone mentions an AFK member, Sulfuric announces it. Set AFK with `/afk "doing X"`.
 
-Set `VOICE_DEBUG=1` in `.env` to log voice connection state changes — useful if music cannot join.
-
-Limitation: live streams have a `live` duration and do not advance to the next queue entry automatically.
+### Slash vs prefix
+- **Slash commands** (`/`) — registered automatically on startup. Use these.
+- **Prefix commands** (`!play`, `!skip`, `!stop`, `!list`, `!ytmp3`, `!afkvc`, `!vclist`) — still work for convenience.
 
 ---
 
-## Configuration
+## How to add a command
 
-All runtime data lives in `database.json` (created automatically on first write). Copy `database.example.json` if you want a starting template.
+This is the big win of the new structure: **commands live in `commands/`, one file each.**
 
-| Key | Purpose |
-|---|---|
-| `warnings` | `${guildId}:${userId}` → warning count |
-| `joins` | `${guildId}:${userId}` → lifetime join count |
-| `security` | `${guildId}` → `false` disables anti-raid |
-| `automod` | `${guildId}` → `false` disables AutoMod |
-| `gifts` | `${guildId}:${userId}` → cumulative coins |
-| `afk` | `${guildId}:${userId}` → `{ message, since }` |
-
----
-
-## AI chat
-
-`/ai message:<text>` and `@Sulfuric <text>` call an OpenAI-compatible chat endpoint. Two ways to run it:
-
-**A. Free, no key — works immediately.** Leave `AI_API_KEY` empty. The bot uses the free Pollinations endpoint. Provider limit: about **1 reply per 45 seconds per IP**, so replies can be slow or refused while busy. Good for trying it out.
-
-**B. Groq — default, free tier, fast.** Create a key at [console.groq.com](https://console.groq.com) → **API Keys** → **Create API Key**, then add to `.env`:
-
-```env
-AI_API_KEY=your_key_here
-```
-
-`AI_BASE_URL` and `AI_MODEL` already default to `https://api.groq.com/openai/v1` and `openai/gpt-oss-120b`.
-
-Any other OpenAI-compatible provider works too — set `AI_BASE_URL` and `AI_MODEL`. Fast options:
-
-| Provider | Cost | `AI_BASE_URL` | `AI_MODEL` |
-|---|---|---|---|
-| Groq | free tier, very fast | `https://api.groq.com/openai/v1` | `llama-3.3-70b-versatile` |
-| Google Gemini | free tier, fast | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-2.5-flash` |
-| DeepSeek | cheap | `https://api.deepseek.com` | `deepseek-chat` |
-| OpenRouter | pay-as-you-go | `https://openrouter.ai/api/v1` | any model slug |
-| LongCat | pay-as-you-go | `https://api.longcat.chat/openai/v1` | `LongCat-2.5` |
-
-The only requirement is `POST {AI_BASE_URL}/chat/completions`.
-
-Notes:
-- Conversation history is kept in memory per server+user (last 8 entries) and is lost on restart.
-- `AI_COOLDOWN_MS` (default `5000`) adds a per-user cooldown so the bot does not spam the provider.
-- `/about` shows which provider is active.
-
----
-
-## Extending AutoMod
-
-`automod.js` ships a multi-language lexicon (~18 languages: English, Indonesian/Malay, Spanish, Portuguese, French, German, Italian, Turkish, Arabic, Hindi/Urdu, Russian, Vietnamese, Korean, Japanese, Tagalog, Dutch, Polish, Swedish/Norwegian) plus harassment phrases.
-
-Exports:
-
-- `detectToxic(text)` → `{ toxic, normalized, matches, score }`
-- `normalize(text)` → normalized string
-- `TERMS` → the lexicon entries
-
-Matching is two-pass:
-
-- **Word-boundary pass** on normalized text (low false positives).
-- **Squash pass** on whitespace-stripped text, but **only when the message looks letter-separated** (`f u c k`, `s.h.i.t`), so innocent words such as `babies` or `masuk` are not flagged.
-
-Normalization strips diacritics (NFKD), maps ß→ss, maps leet digits, and collapses repeated letters. Add a new language with:
+1. Create a new file in `commands/`, e.g. `commands/mycommand.js`.
+2. Export a `data` (a `SlashCommandBuilder`) and an `async execute(interaction, ctx)` function:
 
 ```js
-term("xx", "insult", { squash: true, severity: 2 });
+const { SlashCommandBuilder } = require("discord.js");
+
+const data = new SlashCommandBuilder()
+  .setName("hello")
+  .setDescription("Say hello")
+  .addStringOption((o) => o.setName("name").setDescription("Who to greet"));
+
+async function execute(interaction, ctx) {
+  const name = interaction.options.getString("name") || "there";
+  return interaction.reply(`Hello, ${name!} >w<`);
+}
+
+module.exports = { data, execute };
 ```
 
-Env: `AUTOMOD_MIN_SCORE` (default `1`) is the minimum severity score before a message is flagged — raise it to `2` if your server sees false positives.
+3. Restart the bot — the command loads automatically. No other file to edit.
 
-Keep the list focused — AutoMod is a rule-based filter, not a perfect toxicity classifier.
+Shared helpers (permissions, `targetError`, `buildVcList`, `formatDuration`, `isOwner`) live in `lib/helpers.js`. Runtime state (`db`, `vcJoins`) lives in `lib/state.js`. Music helpers live in `music.js`.
 
 ---
 
-## Android / Termux
+## Troubleshooting
 
-The bot is plain Node.js, so it runs headless on Android through Termux. A ready-made folder with the full tutorial lives at **[`termux/`](termux/README.md)**:
+**The bot won't start.**
+- `Missing DISCORD_TOKEN` — copy `.env.example` to `.env` and fill in the token.
+- `Missing CLIENT_ID` — it's in `.env` (or set it in the Developer Portal).
+- Node version too old — Node 20+ required.
 
+**Commands don't appear.**
+- Slash commands take up to **1 hour** to propagate globally. Use `GUILD_ID` for instant register.
+- The bot needs the `applications.commands` scope when inviting.
+
+**Music isn't working.**
+- The bot needs to be in a voice channel (or use `/afkvc true`).
+- Grant **Connect/Speak/Priority Speaker**.
+- On Linux/Android, `yt-dlp` and `ffmpeg` must be available (they are by default, or via `bin/`).
+
+**AI replies are slow or fail.**
+- The free LongCat endpoint is rate-limited (~1 reply / 45s per IP).
+- Set `AI_API_KEY` to a Groq key for faster, more reliable replies.
+
+---
+
+## Deployment
+
+### GitHub Actions (Android APK)
+Push to `main` and `.github/workflows/android.yml` builds a debug APK automatically.
+
+### PM2 (persistent Linux server)
 ```sh
-git clone https://github.com/Savvyonnat/sulfuric-assistant.git
-cd sulfuric-assistant
-bash termux/setup.sh          # installs nodejs, ffmpeg, python, yt-dlp + npm install
-cp .env.example .env && nano .env
-bash termux/start.sh
+npm install -g pm2
+pm2 start index.js --name sulfuric
+pm2 logs sulfuric
 ```
 
-- `termux/setup.sh` / `start.sh` / `stop.sh` / `boot.sh` handle packages, the wake lock and boot autostart.
-- `tools.js` resolves binaries in order: bundled `bin/` → system PATH → `python -m yt_dlp`. On Termux the system `ffmpeg` and `yt-dlp` are used.
-- Keep Termux alive with `termux-wake-lock` (Termux:API) and set battery optimisation to **Unrestricted**.
-- Voice playback works, but Android may kill the process when Termux is swiped away.
-
-## AI agent
-
-Sulfuric already acts as an AI agent through Discord: `/ai` (or mention `@Sulfuric`) answers using any OpenAI-compatible provider, keeps per-user conversation history, and can run bot actions.
-
-**Memory** — the agent remembers facts across sessions:
-
-- `/remember <fact>` — save a fact about you (ephemeral confirmation).
-- `/forget <text|#n>` — remove one.
-- `/memories` — list what it knows about you.
-- It also auto-captures `remember ...` / `ingat ...` / `note that ...` in chat.
-- Facts are stored per user in `database.json` (`memory` key) and injected into the system prompt.
-
-**Mobile front-end** — `mobile/pwa` (browser) or `mobile/android` (native APK source).
-
-**Towards a fully autonomous agent** (not implemented): an agent loop where the model decides to call tools (`weather`, `play`, `remind`, `search`, ...) plus scheduled/proactive messages. The building blocks already exist — `memory.js`, the command set, and the AI client in `ai.js`.
-
----
-
-## Docker
-
+### Docker
 ```sh
 docker build -t sulfuric .
 docker run --env-file .env sulfuric
 ```
 
----
-
-## Sulfuric on your phone
-
-Run the Sulfuric AI on Android through Discord, through the PWA, or through the native app with a floating bubble:
-
-- [mobile/pwa](mobile/pwa) — web app, install to the home screen, no build.
-- [mobile/android](mobile/android) — native APK: ChatGPT-style chat that can **control your phone** (flashlight, open apps, volume, brightness, Wi-Fi/Bluetooth, home) plus a floating bubble and a "My phone" status panel. Build it with the bundled Gradle wrapper, Android Studio, or GitHub Actions (`.github/workflows/android.yml` builds and uploads the APK).
-
-See [mobile/README.md](mobile/README.md).
+### Termux (Android)
+See `termux/README.md` for the Termux installer.
 
 ---
 
-## Project structure
+## Project layout
 
 ```
 sulfur-bot/
-├── index.js            # bot entry point: client, commands, event handlers
-├── automod.js          # toxic-language detection
-├── package.json
-├── .env.example
-├── database.example.json
-├── Dockerfile
-└── README.md
+├── index.js            # Entry point: client + events + command dispatch
+├── commands/           # One file per command: { data, execute }
+├── lib/
+│   ├── state.js        # Runtime state (db map, voice-join times, AI cooldowns)
+│   ├── helpers.js      # Shared utilities (permissions, targetError, formatDuration, ...)
+│   ├── weather.js      # Weather helpers
+│   └── command-utils.js# Shared command helpers
+├── music.js            # Music playback, queue, YouTube, voice
+├── automod.js          # Toxic-message filter
+├── memory.js           # Long-term per-user memory
+├── ai.js               # AI chat (Groq / LongCat / Pollinations fallback)
+├── tools.js            # Binary resolution (yt-dlp, ffmpeg)
+├── scripts/
+│   └── setup.js        # Guided first-run setup
+├── database.json       # Runtime state (warnings, joins, gifts, afk, memory)
+├── .env.example        # Template for .env
+└── README.md           # You are here
 ```
 
 ---
 
 ## Contributing
 
-Contributions are welcome. Please:
-
-1. Fork the repository and create a feature branch.
-2. Keep changes focused — one fix or feature per pull request.
-3. Run `npm run check` before opening a PR.
-4. Never commit `.env`, `database.json`, or any token.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
-
----
-
-## Security
-
-Never commit `.env`, your Discord bot token, or `database.json`. The repository ignores all three.
-
-AutoMod is a local rule-based filter and will make mistakes. Review and expand `automod.js` for the language and slang used by your server. Anti-raid protection times out newly-created accounts on first join — if that is too aggressive for your community, run `/security enabled:false`.
-
-`/weather` sends the city name you type to the Open-Meteo geocoding service, and with no city it asks `ipwho.is` for your approximate location. No data is stored.
+1. Fork, then `npm install`.
+2. Add features as commands in `commands/`.
+3. Run `npm run check` to verify all core files parse.
+4. Open a PR with a clear description.
 
 ---
 
 ## License
 
-[MIT](LICENSE)
+MIT © Sulfuric
