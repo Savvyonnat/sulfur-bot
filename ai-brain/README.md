@@ -8,7 +8,7 @@ moderation, or the bot's connection to Discord.
 
 | File | Purpose |
 |---|---|
-| `persona.js` | The Sulfuric personality / system prompt |
+| `persona.js` | The Sulfuric personality / system prompt (full English) |
 | `brain.js` | Chat-completions client + retry + cooldown + memory rendering |
 | `index.js` | Entry point: `require("./ai-brain")` |
 | `test.js` | Standalone smoke test (no Discord needed) |
@@ -39,14 +39,29 @@ const reply = await brain.ask(prompt, history, memories);
 It returns the assistant's text, or throws on failure (the bot should catch
 and fall back to a friendly message).
 
-## Providers
+## Its own LLM
 
-- `AI_API_KEY` set   -> uses `AI_BASE_URL` + `AI_MODEL` (default Groq
-  `openai/gpt-oss-120b`)
-- `AI_API_KEY` empty -> free Pollinations endpoint (rate limited by provider)
+The brain talks to **its own LLM**, separate from the bot's core `ai.js`.
+Configure it with the `BRAIN_AI_*` environment variables:
 
-Any OpenAI-compatible chat-completions endpoint works (Groq, LongCat, OpenRouter,
-local llama.cpp, etc.). Point `AI_BASE_URL` + `AI_MODEL` at it.
+| Variable | Default | Purpose |
+|---|---|---|
+| `BRAIN_AI_BASE_URL` | `http://127.0.0.1:8080/v1` | OpenAI-compatible endpoint (local llama.cpp, Ollama, Groq, LongCat, Pollinations, ...) |
+| `BRAIN_AI_API_KEY` | *(empty)* | API key if the endpoint needs one |
+| `BRAIN_AI_MODEL` | `local-model` | Model name |
+| `BRAIN_AI_TIMEOUT_MS` | `60000` | Per-request timeout |
+| `BRAIN_AI_COOLDOWN_MS` | `5000` | Per-user cooldown |
+
+Defaults to a local llama.cpp on `http://127.0.0.1:8080/v1` with model
+`local-model`. Point it at any OpenAI-compatible endpoint.
+
+For a quick smoke test without a local server:
+
+```sh
+BRAIN_AI_BASE_URL=https://text.pollinations.ai/openai \
+BRAIN_AI_MODEL=openAI \
+node ai-brain/test.js
+```
 
 ## No moderation
 

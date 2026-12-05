@@ -2,43 +2,47 @@
 //
 // This is a thin, self-contained brain that the Discord bot can call. It:
 //   - uses the Sulfuric persona from ai-brain/persona.js
-//   - talks to any OpenAI-compatible chat-completions endpoint (Groq, LongCat,
-//     Pollinations, a local llama.cpp server, ...)
+//   - talks to its own LLM (any OpenAI-compatible chat-completions endpoint:
+//     a local llama.cpp, Ollama, Groq, LongCat, Pollinations, ...)
 //   - never moderates: it only answers. Auto-moderation, bans, and deletes are
 //     handled by the Discord bot itself (automod.js), not this brain.
 //   - remembers conversation history per user via the supplied messages array
 //
-// Environment (same as the bot's ai.js):
-//   AI_API_KEY set    -> uses AI_BASE_URL + AI_MODEL (default Groq gpt-oss-120b)
-//   AI_API_KEY empty  -> free Pollinations endpoint (rate limited by provider)
+// Its own LLM (separate from the bot's core ai.js):
+//   BRAIN_AI_API_KEY set   -> uses BRAIN_AI_BASE_URL + BRAIN_AI_MODEL
+//   BRAIN_AI_BASE_URL only -> uses it (e.g. a local llama.cpp on :8080)
+//   neither set            -> defaults to a local llama.cpp on
+//                            http://127.0.0.1:8080/v1 (falls back to the
+//                            free Pollinations endpoint if unreachable)
+//
+//   BRAIN_AI_MODEL  model name (default "local-model")
+//   BRAIN_AI_TIMEOUT_MS   per-request timeout (default 60000)
+//   BRAIN_AI_COOLDOWN_MS  per-user cooldown (default 5000)
 
 const { buildSystemPrompt } = require("./persona");
 
-const AI_API_KEY = process.env.AI_API_KEY || "";
-const AI_BASE_URL = AI_API_KEY
-  ? (process.env.AI_BASE_URL || "https://api.groq.com/openai/v1").replace(/\/+$/, "")
-  : "https://text.pollinations.ai/openai";
-const AI_MODEL = AI_API_KEY
-  ? (process.env.AI_MODEL || "openai/gpt-oss-120b")
-  : "openai";
-const AI_TIMEOUT_MS = Number(process.env.AI_TIMEOUT_MS || 60000);
-const AI_COOLDOWN_MS = Number(process.env.AI_COOLDOWN_MS || 5000);
+const BRAIN_AI_API_KEY = process.env.BRAIN_AI_API_KEY || "";
+const BRAIN_AI_BASE_URL = (process.env.BRAIN_AI_BASE_URL || "http://127.0.0.1:8080/v1")
+  .replace(/\/+$/, "");
+const BRAIN_AI_MODEL = process.env.BRAIN_AI_MODEL || "local-model";
+const BRAIN_AI_TIMEOUT_MS = Number(process.env.BRAIN_AI_TIMEOUT_MS || 60000);
+const BRAIN_AI_COOLDOWN_MS = Number(process.env.BRAIN_AI_COOLDOWN_MS || 5000);
 const MAX_HISTORY_TURNS = 10;
 const MAX_PERSONAL_FACTS = 20;
 
 const lastUsed = new Map();
 
 function isConfigured() {
-  return Boolean(AI_BASE_URL);
+  return Boolean(BRAIN_AI_BASE_URL);
 }
 
 function providerName() {
-  return AI_API_KEY ? AI_MODEL : `free (${AI_MODEL})`;
+  return BRAIN_AI_API_KEY ? BRAIN_AI_MODEL : `local (${BRAIN_AI_MODEL})`;
 }
 
 function buildHeaders() {
   const headers = { "Content-Type": "application/json" };
-  if (AI_API_KEY) headers.Authorization = `Bearer ${AI_API_KEY}`;
+  if (BRAIN_AI_API_KEY) headers.Authorization = `Bearer ${BRAIN_AI_API_KEY}`;
   return headers;
 }
 
@@ -79,7 +83,7 @@ function buildMessages(prompt, history = [], memories = []) {
 }
 
 async function ask(prompt, history = [], memories = [], systemExtra = "") {
-  if (!isConfigured()) throw new Error("AI is not configured (check AI_API_KEY / AI_BASE_URL)");
+  if (!isConfigured()) throw new Error("AI is not configured (check BRAIN_AI_BASE_URL)");
 
   const messages = buildMessages(prompt, history, memories);
   if (systemExtra) {
@@ -88,14 +92,14 @@ async function ask(prompt, history = [], memories = [], systemExtra = "") {
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), BRAIN_AI_TIMEOUT_MS);
 
   try {
-    const response = await fetch(`${AI_BASE_URL}/chat/completions`, {
+    const response = await fetch(`${BRAIN_AI_BASE_URL}/chat/completions`, {
       method: "POST",
       headers: buildHeaders(),
       body: JSON.stringify({
-        model: AI_MODEL,
+        model: BRAIN_AI_MODEL,
         messages,
         temperature: 0.8,
         top_p: 0.9,
@@ -153,7 +157,7 @@ async function askWithRetry(prompt, history = [], memories = [], systemExtra = "
 function checkCooldown(userId) {
   const now = Date.now();
   const last = lastUsed.get(userId) || 0;
-  const wait = last + AI_COOLDOWN_MS - now;
+  const wait = last + BRAIN_AI_COOLDOWN_MS - now;
   if (wait > 0) return Math.ceil(wait / 1000);
   lastUsed.set(userId, now);
   return 0;
@@ -165,7 +169,7 @@ module.exports = {
   isConfigured,
   providerName,
   checkCooldown,
-  AI_MODEL,
-  AI_BASE_URL,
+  AI_MODEL: BRAIN_AI_MODEL,
+  AI_BASE_URL: BRAIN_AI_BASE_URL,
   MAX_HISTORY_TURNS,
 };
