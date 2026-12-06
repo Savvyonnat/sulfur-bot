@@ -12,8 +12,8 @@
 //   BRAIN_AI_API_KEY set   -> uses BRAIN_AI_BASE_URL + BRAIN_AI_MODEL
 //   BRAIN_AI_BASE_URL only -> uses it (e.g. a local llama.cpp on :8080)
 //   neither set            -> defaults to a local llama.cpp on
-//                            http://127.0.0.1:8080/v1 (falls back to the
-//                            free Pollinations endpoint if unreachable)
+//                            http://127.0.0.1:8080/v1 (set BRAIN_AI_BASE_URL
+//                            to use another OpenAI-compatible endpoint)
 //
 //   BRAIN_AI_MODEL  model name (default "local-model")
 //   BRAIN_AI_TIMEOUT_MS   per-request timeout (default 60000)
@@ -37,7 +37,10 @@ function isConfigured() {
 }
 
 function providerName() {
-  return BRAIN_AI_API_KEY ? BRAIN_AI_MODEL : `local (${BRAIN_AI_MODEL})`;
+  if (BRAIN_AI_API_KEY) return BRAIN_AI_MODEL;
+  if (/pollinations\.ai/i.test(BRAIN_AI_BASE_URL)) return `Pollinations (${BRAIN_AI_MODEL})`;
+  if (/127\.0\.0\.1|localhost|\[::1\]/.test(BRAIN_AI_BASE_URL)) return `local (${BRAIN_AI_MODEL})`;
+  return BRAIN_AI_BASE_URL;
 }
 
 function buildHeaders() {

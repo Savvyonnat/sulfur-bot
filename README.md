@@ -13,7 +13,7 @@ Text-face fluent: `>w<`, `>:3`, `:3c`, `^w^`. No Unicode emoji in replies.
 | **Moderation** | `/ban`, `/kick`, `/timeout`, `/warn add|revoke|list`, `/purge`, `/cleanup`, `/automod`, `/security` |
 | **Roles & channels** | `/role add|remove`, `/nickname`, `/slowmode`, `/lock`, `/unlock`, `/say` |
 | **Utilities** | `/ping`, `/avatar`, `/serverinfo`, `/userinfo`, `/membercount`, `/invite`, `/weather`, `/photo2gif`, `/ytmp3`, `/afk` |
-| **AI** | `/ai` — chat with Sulfuric |
+| **AI** | `/ai` — chat with Sulfuric's brain |
 | **Music** | `!play`, `!skip`, `!stop`, `!list`, `!ytmp3`, `/afkvc`, `/vclist` |
 
 ---
@@ -39,7 +39,7 @@ Open `.env` and set:
 | `DISCORD_TOKEN` | ✅ | Bot token from the Developer Portal |
 | `CLIENT_ID` | ✅ | Your application's Client ID |
 | `GUILD_ID` | optional | A test server ID (so commands register instantly) |
-| `AI_BASE_URL` / `AI_MODEL` | ❌ | Defaults to LongCat (free). Set `AI_API_KEY` for Groq. |
+| `BRAIN_AI_BASE_URL` / `BRAIN_AI_MODEL` | ❌ | Brain LLM endpoint/model. Empty base URL = local llama.cpp default; `.env.example` uses free Pollinations for a quick start. |
 
 Then:
 
@@ -76,11 +76,13 @@ node scripts/setup.js
 | `CLIENT_ID` | ✅ | Application (client) ID |
 | `GUILD_ID` | ❌ | Test server ID — commands register instantly here |
 | `STREAM_NAME` / `STREAM_URL` | ❌ | Streaming presence (Twitch/YouTube) |
-| `AI_BASE_URL` | ❌ | OpenAI-compatible base URL (default: LongCat) |
-| `AI_MODEL` | ❌ | Model name (default: LongCat-2.5) |
-| `AI_API_KEY` | ❌ | Key for Groq (or any provider). Empty = free LongCat |
-| `AI_TIMEOUT_MS` | ❌ | AI request timeout (default 60000) |
-| `AI_COOLDOWN_MS` | ❌ | Seconds between AI replies for the same user (default 5000) |
+| `BRAIN_AI_BASE_URL` | ❌ | Brain LLM endpoint (default: local llama.cpp on :8080; example uses Pollinations) |
+| `BRAIN_AI_MODEL` | ❌ | Brain model name (default: `local-model`; example: `openai`) |
+| `BRAIN_AI_API_KEY` | ❌ | API key for the brain endpoint, if needed |
+| `BRAIN_AI_TIMEOUT_MS` / `BRAIN_AI_COOLDOWN_MS` | ❌ | Brain timeout / per-user cooldown (defaults 60000 / 5000) |
+| `AI_BASE_URL` / `AI_MODEL` | ❌ | Core fallback only (used if the brain fails) |
+| `AI_API_KEY` | ❌ | Core fallback key. Empty = free Pollinations fallback |
+| `AI_TIMEOUT_MS` | ❌ | Core fallback timeout (default 60000) |
 | `OWNER_ID` | ❌ | Your Discord user ID — used for the `/proxy` command |
 | `PROXY_BOTS` | ❌ | Comma-separated bot IDs/usernames allowed as `/proxy` targets |
 | `VOICE_DEBUG` | ❌ | Set to `1` to log voice state changes |
@@ -130,9 +132,12 @@ All moderation commands require the bot's role to be **above** the target's role
 
 ### AI
 
-- **`/ai <message>`** — chat with Sulfuric's AI
+- **`/ai <message>`** — chat with Sulfuric's AI brain
+- **`@Sulfuric` + reply** — same brain from a message
 
-The AI keeps a short conversation history per chat. Works out of the box on the free LongCat endpoint; set `AI_API_KEY` for Groq.
+The brain lives in `ai-brain/` and runs on its own OpenAI-compatible LLM configured with `BRAIN_AI_*` (`BRAIN_AI_BASE_URL`, `BRAIN_AI_MODEL`, optional `BRAIN_AI_API_KEY`). It replies in English by default, keeps Sulfuric's text-face personality, and never moderates. If the brain endpoint fails, the bot falls back to the core AI (`AI_*`) so `/ai` still answers.
+
+The bot keeps a short conversation history per chat. There is no long-term memory.
 
 ### Music (voice)
 
@@ -211,8 +216,9 @@ Shared helpers (permissions, `targetError`, `buildVcList`, `formatDuration`, `is
 - On Linux/Android, `yt-dlp` and `ffmpeg` must be available (they are by default, or via `bin/`).
 
 **AI replies are slow or fail.**
-- The free LongCat endpoint is rate-limited (~1 reply / 45s per IP).
-- Set `AI_API_KEY` to a Groq key for faster, more reliable replies.
+- Check `BRAIN_AI_BASE_URL` / `BRAIN_AI_MODEL` in `.env`. The brain defaults to a local llama.cpp on `http://127.0.0.1:8080/v1` unless you set an endpoint.
+- For a free quick test, use `BRAIN_AI_BASE_URL=https://text.pollinations.ai/openai` and `BRAIN_AI_MODEL=openai`.
+- If the brain is down, the bot falls back to the core AI (`AI_API_KEY` / `AI_BASE_URL`).
 
 ---
 
@@ -245,14 +251,19 @@ See `termux/README.md` for the Termux installer.
 sulfur-bot/
 ├── index.js            # Entry point: client + events + command dispatch
 ├── commands/           # One file per command: { data, execute }
+├── ai-brain/
+│   ├── persona.js       # Sulfuric system prompt (English, no moderation)
+│   ├── brain.js         # Brain LLM client (BRAIN_AI_*)
+│   └── test.js          # Standalone smoke test
 ├── lib/
-│   ├── state.js        # Runtime state (db map, voice-join times, AI cooldowns)
+│   ├── state.js        # Runtime state (db map, voice-join times, AI history)
+│   ├── brain-client.js # Brain primary + core fallback
 │   ├── helpers.js      # Shared utilities (permissions, targetError, formatDuration, ...)
 │   ├── weather.js      # Weather helpers
 │   └── command-utils.js# Shared command helpers
 ├── music.js            # Music playback, queue, YouTube, voice
 ├── automod.js          # Toxic-message filter
-├── ai.js               # AI chat (Groq / LongCat / Pollinations fallback)
+├── ai.js               # Core AI fallback (Groq / LongCat / Pollinations)
 ├── tools.js            # Binary resolution (yt-dlp, ffmpeg)
 ├── scripts/
 │   └── setup.js        # Guided first-run setup

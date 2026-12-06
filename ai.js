@@ -6,6 +6,7 @@
 //
 // Point AI_BASE_URL / AI_MODEL at any other OpenAI-compatible provider
 // (OpenRouter, DeepSeek, Groq, a local llama.cpp server, ...) to switch.
+// The bot's /ai command uses ai-brain/ first; this module is the fallback.
 
 const AI_API_KEY = process.env.AI_API_KEY || "";
 // No key -> always use the free provider, even if AI_BASE_URL is set in .env.
@@ -43,7 +44,7 @@ function buildHeaders() {
 async function doAsk(prompt, history = [], systemExtra = "") {
   if (!AI_BASE_URL) throw new Error("AI_BASE_URL is not set");
 
-  const system = systemExtra ? `${SYSTEM}\n\n${systemExtra}` : SYSTEM;
+  const system = systemExtra || SYSTEM;
   const messages = [
     { role: "system", content: system },
     ...history.slice(-10).map(item => ({

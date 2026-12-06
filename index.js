@@ -7,9 +7,10 @@ require("dotenv").config();
 
 const { Client, GatewayIntentBits, ActivityType, Routes, REST } = require("discord.js");
 const { loadCommands } = require("./commands/registry");
-const { db, saveDB, vcJoins, aiHistory, aiCooldowns, AI_COOLDOWN_MS, cooldownLeft } = require("./lib/state");
+const { db, saveDB, vcJoins, aiHistory } = require("./lib/state");
 const { detectToxic } = require("./automod");
-const { askAI, providerName } = require("./ai");
+const brain = require("./ai-brain");
+const { askWithFallback } = require("./lib/brain-client");
 
 const { DISCORD_TOKEN, CLIENT_ID, GUILD_ID } = process.env;
 
@@ -151,13 +152,13 @@ client.on("messageCreate", async (message) => {
     : prompt;
 
   const key = `${message.guild.id}:${message.author.id}`;
-  const wait = cooldownLeft(key);
+  const wait = brain.checkCooldown(message.author.id);
   if (wait) return message.reply(`AI lagi sibuk, coba lagi dalam ${wait} detik. >w<`).catch(() => {});
 
   const history = aiHistory.get(key) || [];
   try {
     await message.channel.sendTyping();
-    const text = await askAI(fullPrompt, history);
+    const text = await askWithFallback(fullPrompt, history);
     history.push({ role: "user", content: fullPrompt }, { role: "assistant", content: text });
     aiHistory.set(key, history.slice(-8));
     await message.reply(text);

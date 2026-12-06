@@ -39,6 +39,11 @@ const reply = await brain.ask(prompt, history, memories);
 It returns the assistant's text, or throws on failure (the bot should catch
 and fall back to a friendly message).
 
+The bot calls `brain.ask(prompt, history)` from `/ai` and from @mention replies.
+It no longer stores long-term memory, so the `memories` argument is optional and
+normally empty. `lib/brain-client.js` calls the brain first and falls back to the
+core AI if the brain fails.
+
 ## Its own LLM
 
 The brain talks to **its own LLM**, separate from the bot's core `ai.js`.
