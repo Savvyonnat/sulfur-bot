@@ -2,7 +2,6 @@
 const { SlashCommandBuilder } = require("discord.js");
 const { providerName, askAI } = require("../ai");
 const { cooldownLeft, aiHistory } = require("../lib/state");
-const { render } = require("../memory");
 
 const data = new SlashCommandBuilder()
   .setName("ai")
@@ -17,7 +16,7 @@ async function execute(interaction, ctx) {
   const history = aiHistory.get(key) || [];
   await interaction.deferReply();
   try {
-    const text = await askAI(prompt, history, render(ctx.db, interaction.guild.id, interaction.user.id));
+    const text = await askAI(prompt, history);
     history.push({ role: "user", content: prompt }, { role: "assistant", content: text });
     aiHistory.set(key, history.slice(-8));
     return interaction.editReply(text);

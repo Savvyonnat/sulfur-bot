@@ -2,7 +2,7 @@
   "name": "sulfuric",
   "version": "5.0.0",
   "private": true,
-  "description": "Sulfuric — a Discord bot with moderation, security, roles and channel tools, accurate weather, gifts, giveaways, and fun commands.",
+  "description": "Sulfuric — a Discord bot with moderation, security, roles and channel tools, accurate weather, and AI chat.",
   "main": "index.js",
   "license": "MIT",
   "scripts": {
@@ -26,9 +26,8 @@
     "discord",
     "discord-bot",
     "moderation",
-    "fun",
     "weather",
-    "giveaway"
+    "ai"
   ],
   "repository": {
     "type": "git",

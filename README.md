@@ -1,8 +1,8 @@
 # Sulfuric
 
-> A Discord bot for moderation, security, roles & channel tools, accurate weather, gifts, giveaways, and friendly AI chat.
+> A Discord bot for moderation, security, roles & channel tools, accurate weather, and friendly AI chat.
 
-Text-face fluent: `>w<`, `>:3`, `:3c`, `^w^`. No Unicode emoji in replies (number/celebration reactions in polls and giveaways aside).
+Text-face fluent: `>w<`, `>:3`, `:3c`, `^w^`. No Unicode emoji in replies.
 
 ---
 
@@ -12,11 +12,9 @@ Text-face fluent: `>w<`, `>:3`, `:3c`, `^w^`. No Unicode emoji in replies (numbe
 |---|---|
 | **Moderation** | `/ban`, `/kick`, `/timeout`, `/warn add|revoke|list`, `/purge`, `/cleanup`, `/automod`, `/security` |
 | **Roles & channels** | `/role add|remove`, `/nickname`, `/slowmode`, `/lock`, `/unlock`, `/say` |
-| **Utilities** | `/ping`, `/avatar`, `/serverinfo`, `/userinfo`, `/membercount`, `/invite`, `/weather`, `/photo2gif`, `/uwuify`, `/ytmp3` |
-| **AI** | `/ai`, `/remember`, `/forget`, `/memories` — Sulfuric remembers things about you |
+| **Utilities** | `/ping`, `/avatar`, `/serverinfo`, `/userinfo`, `/membercount`, `/invite`, `/weather`, `/photo2gif`, `/ytmp3`, `/afk` |
+| **AI** | `/ai` — chat with Sulfuric |
 | **Music** | `!play`, `!skip`, `!stop`, `!list`, `!ytmp3`, `/afkvc`, `/vclist` |
-| **Fun** | `/gift` (coins!), `/poll`, `/giveaway`, `/remind`, `/afk`, `/coinflip`, `/dice`, `/8ball`, `/rps`, `/joke`, `/fact` |
-| **Actions** | `/hug` `/pat` `/boop` `/bap` `/bite` `/kiss` `/meow` `/poke` `/carry` `/hamburger` `/jumpscare` `/defenestrate` `/gnaw` `/arrest` `/blowup` `/murder` |
 
 ---
 
@@ -127,17 +125,14 @@ All moderation commands require the bot's role to be **above** the target's role
 - **`/invite`** — invite link for the current channel
 - **`/weather [city]`** — current weather + today's high/low (Open-Meteo, no key needed)
 - **`/photo2gif <image>`** — turn an image into a GIF
-- **`/uwuify <text>`** — uwuify text
+- **`/afk [message]`** — set or clear your AFK status
 - **`/ytmp3 <url\|title>`** — download a YouTube song as MP3
 
-### AI (with memory)
+### AI
 
 - **`/ai <message>`** — chat with Sulfuric's AI
-- **`/remember <fact>`** — teach Sulfuric something about you
-- **`/forget <fact or #n>`** — un-teach
-- **`/memories`** — list what Sulfuric remembers about you
 
-The AI uses long-term, per-user memory stored in `database.json` and injected into the prompt. Works out of the box on the free LongCat endpoint; set `AI_API_KEY` for Groq.
+The AI keeps a short conversation history per chat. Works out of the box on the free LongCat endpoint; set `AI_API_KEY` for Groq.
 
 ### Music (voice)
 
@@ -150,19 +145,6 @@ The AI uses long-term, per-user memory stored in `database.json` and injected in
 - `/vclist [channel]` — who is in voice, and for how long
 
 > 🎤 Music requires **Connect/Speak/Priority Speaker** permissions and a stable voice connection.
-
-### Fun
-
-- `/gift <user> <item> <qty> <coins>` — give accumulative coins
-- `/poll <question> <opt1> <opt2> [opt3..5]` — reaction poll
-- `/giveaway <minutes> <prize>` — reaction giveaway (auto-draws when it ends)
-- `/remind <minutes> <message>` — personal reminder
-- `/afk [message]` — set/clear your AFK status
-- `/coinflip`, `/dice [sides]`, `/8ball <question>`, `/rps <rock\|paper\|scissors>`, `/joke`, `/fact`
-
-### Actions (cute)
-
-`/hug`, `/pat`, `/boop`, `/bap`, `/bite`, `/kiss`, `/meow`, `/poke`, `/carry`, `/hamburger`, `/jumpscare`, `/defenestrate`, `/gnaw`, `/arrest`, `/blowup`, `/murder` — all take a `<user>` target.
 
 ---
 
@@ -270,12 +252,11 @@ sulfur-bot/
 │   └── command-utils.js# Shared command helpers
 ├── music.js            # Music playback, queue, YouTube, voice
 ├── automod.js          # Toxic-message filter
-├── memory.js           # Long-term per-user memory
 ├── ai.js               # AI chat (Groq / LongCat / Pollinations fallback)
 ├── tools.js            # Binary resolution (yt-dlp, ffmpeg)
 ├── scripts/
 │   └── setup.js        # Guided first-run setup
-├── database.json       # Runtime state (warnings, joins, gifts, afk, memory)
+├── database.json       # Runtime state (warnings, joins, afk)
 ├── .env.example        # Template for .env
 └── README.md           # You are here
 ```

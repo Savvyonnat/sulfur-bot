@@ -76,14 +76,7 @@ client.on("messageCreate", async (message) => {
     }
   }
 
-  // 2) Lightweight memory capture: "remember ..."
-  const capture = message.content.match(/(?:^|\s)(?:please\s+)?(?:remember|ingat|note that)\s+(.{3,120})$/i);
-  if (capture) {
-    const res = memoryRemember(db, message.guild.id, message.author.id, capture[1].replace(/[.!]+$/, ""));
-    if (res.ok) saveDB(db);
-  }
-
-  // 3) AFK notifications
+  // 2) AFK notifications
   if (message.mentions.users.size) {
     for (const [, mentioned] of message.mentions.users) {
       if (mentioned.bot) continue;
@@ -217,8 +210,7 @@ const MOD_PERMISSIONS = {
   cleanup: PermissionFlagsBits.ManageGuild,
   automod: PermissionFlagsBits.ManageGuild,
   security: PermissionFlagsBits.ManageGuild,
-  say: PermissionFlagsBits.ManageMessages,
-  giveaway: PermissionFlagsBits.ManageGuild
+  say: PermissionFlagsBits.ManageMessages
 };
 
 async function requirePermission(i, perm) {
@@ -305,13 +297,6 @@ async function addWarning(guildId, userId) {
 }
 
 // ---------------------------------------------------------------------------
-// Memory capture helper (duplicated here so message files can call it)
-// ---------------------------------------------------------------------------
-const memory = require("./memory");
-function memoryRemember(db, guildId, userId, fact) {
-  return memory.remember(db, guildId, userId, fact);
-}
-
 const fs = require("fs");
 const path = require("path");
 const { AttachmentBuilder } = require("discord.js");

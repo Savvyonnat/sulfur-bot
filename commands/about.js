@@ -10,7 +10,7 @@ async function execute(interaction, ctx) {
   const embed = new EmbedBuilder()
     .setColor(0x5865F2)
     .setTitle("About Sulfuric")
-    .setDescription("Discord bot with moderation, security, roles and channel tools, accurate weather, gifts, giveaways, and fun commands.")
+    .setDescription("Discord bot with moderation, security, roles and channel tools, accurate weather, and AI chat.")
     .addFields(
       { name: "Latency", value: `${interaction.client.ws.ping}ms`, inline: true },
       { name: "Uptime", value: uptime(), inline: true },
