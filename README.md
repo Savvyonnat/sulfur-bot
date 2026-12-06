@@ -80,6 +80,7 @@ node scripts/setup.js
 | `BRAIN_AI_MODEL` | ❌ | Brain model name (default: `local-model`; example: `openai`) |
 | `BRAIN_AI_API_KEY` | ❌ | API key for the brain endpoint, if needed |
 | `BRAIN_AI_TIMEOUT_MS` / `BRAIN_AI_COOLDOWN_MS` | ❌ | Brain timeout / per-user cooldown (defaults 60000 / 5000) |
+| `BRAIN_AI_MAX_TOKENS` / `BRAIN_AI_MAX_HISTORY_TURNS` | ❌ | Response tokens / history turns kept (defaults 1200 / 10; lower for phone/CPU) |
 | `AI_BASE_URL` / `AI_MODEL` | ❌ | Core fallback only (used if the brain fails) |
 | `AI_API_KEY` | ❌ | Core fallback key. Empty = free Pollinations fallback |
 | `AI_TIMEOUT_MS` | ❌ | Core fallback timeout (default 60000) |
@@ -138,6 +139,8 @@ All moderation commands require the bot's role to be **above** the target's role
 The brain lives in `ai-brain/` and runs on its own OpenAI-compatible LLM configured with `BRAIN_AI_*` (`BRAIN_AI_BASE_URL`, `BRAIN_AI_MODEL`, optional `BRAIN_AI_API_KEY`). It replies in English by default, keeps Sulfuric's text-face personality, and never moderates. If the brain endpoint fails, the bot falls back to the core AI (`AI_*`) so `/ai` still answers.
 
 The bot keeps a short conversation history per chat. There is no long-term memory.
+
+For a phone/CPU host, use a small model and lower `BRAIN_AI_MAX_TOKENS` (e.g. 300–500); see [`docs/android-hosting.md`](docs/android-hosting.md).
 
 ### Music (voice)
 

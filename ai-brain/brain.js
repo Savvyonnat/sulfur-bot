@@ -18,6 +18,8 @@
 //   BRAIN_AI_MODEL  model name (default "local-model")
 //   BRAIN_AI_TIMEOUT_MS   per-request timeout (default 60000)
 //   BRAIN_AI_COOLDOWN_MS  per-user cooldown (default 5000)
+//   BRAIN_AI_MAX_TOKENS   max response tokens (default 1200; lower for CPU/phone)
+//   BRAIN_AI_MAX_HISTORY_TURNS  conversation turns kept (default 10)
 
 const { buildSystemPrompt } = require("./persona");
 
@@ -27,7 +29,8 @@ const BRAIN_AI_BASE_URL = (process.env.BRAIN_AI_BASE_URL || "http://127.0.0.1:80
 const BRAIN_AI_MODEL = process.env.BRAIN_AI_MODEL || "local-model";
 const BRAIN_AI_TIMEOUT_MS = Number(process.env.BRAIN_AI_TIMEOUT_MS || 60000);
 const BRAIN_AI_COOLDOWN_MS = Number(process.env.BRAIN_AI_COOLDOWN_MS || 5000);
-const MAX_HISTORY_TURNS = 10;
+const BRAIN_AI_MAX_TOKENS = Math.max(1, Number(process.env.BRAIN_AI_MAX_TOKENS || 1200));
+const MAX_HISTORY_TURNS = Math.max(1, Number(process.env.BRAIN_AI_MAX_HISTORY_TURNS || 10));
 const MAX_PERSONAL_FACTS = 20;
 
 const lastUsed = new Map();
@@ -106,7 +109,7 @@ async function ask(prompt, history = [], memories = [], systemExtra = "") {
         messages,
         temperature: 0.8,
         top_p: 0.9,
-        max_tokens: 1200,
+        max_tokens: BRAIN_AI_MAX_TOKENS,
         stream: false,
       }),
       signal: controller.signal,
@@ -175,4 +178,5 @@ module.exports = {
   AI_MODEL: BRAIN_AI_MODEL,
   AI_BASE_URL: BRAIN_AI_BASE_URL,
   MAX_HISTORY_TURNS,
+  MAX_TOKENS: BRAIN_AI_MAX_TOKENS,
 };

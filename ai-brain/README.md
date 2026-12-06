@@ -56,6 +56,8 @@ Configure it with the `BRAIN_AI_*` environment variables:
 | `BRAIN_AI_MODEL` | `local-model` | Model name |
 | `BRAIN_AI_TIMEOUT_MS` | `60000` | Per-request timeout |
 | `BRAIN_AI_COOLDOWN_MS` | `5000` | Per-user cooldown |
+| `BRAIN_AI_MAX_TOKENS` | `1200` | Max response tokens; lower for phone/CPU |
+| `BRAIN_AI_MAX_HISTORY_TURNS` | `10` | Conversation turns kept |
 
 Defaults to a local llama.cpp on `http://127.0.0.1:8080/v1` with model
 `local-model`. Point it at any OpenAI-compatible endpoint.
