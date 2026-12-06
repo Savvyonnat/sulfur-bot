@@ -15,7 +15,9 @@ async function execute(interaction) {
   const wait = brain.checkCooldown(interaction.user.id);
   if (wait) return interaction.reply({ content: `AI lagi sibuk, coba lagi dalam ${wait} detik. >w<`, ephemeral: true });
   const history = aiHistory.get(key) || [];
-  await interaction.deferReply();
+  if (!interaction.deferred && !interaction.replied) {
+    await interaction.deferReply();
+  }
   try {
     const text = await askWithFallback(prompt, history);
     history.push({ role: "user", content: prompt }, { role: "assistant", content: text });
